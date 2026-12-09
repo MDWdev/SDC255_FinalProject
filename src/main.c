@@ -3,8 +3,8 @@
 #include <stdlib.h>
 #include <stddef.h>
 
-char *readFromFile(void);
-void writeToFile(void);
+void readFile(void);   // fixed file name for AC
+void writeFile(void);  // fixed file name for AC
 void firstCalculation(int a, int b);
 void secondCalculation(int a, int b);
 int menu(void);
@@ -53,15 +53,10 @@ void mainLoop(int option) {
             secondCalculation(10, 20);
             break;
         case 3:
-            writeToFile();
+            writeFile();
             break;
         case 4:
-            {
-                char *content = readFromFile();
-                if (content != NULL) {
-                    printf("%s\n", content);
-                }
-            }
+            readFile();
             break;
         default:
             break;
@@ -87,37 +82,29 @@ int main(void) {
     return 0;
 }
 
-char *readFromFile(void) {
-    FILE *fp;
-    static char buff[255];
-    char line[255];
-    buff[0] = '\0';
-
-    fp = fopen("test.txt", "r");
+void readFile(void) {
+    FILE *fp =fopen("test.txt", "r");
     if (fp == NULL) {
         printf("Error: test.txt not found.\n");
-        return NULL;
+        return;
     }
 
-    while (fgets(line, 255, fp) != NULL) {
-        strncat(buff, line, 254 - strlen(buff));
+    int character;
+
+    while ((character = fgetc(fp)) != EOF) { // stops at EOF
+        putchar(character);
     }
-    fclose(fp);
-    return buff;
+
+    fclose(fp);  // no return, to follow AC
 }
 
-void writeToFile(void) {
-    FILE *fp;
-    char *data = readFromFile();
-    if (data == NULL) {
-        return;
-    }
-
-    fp = fopen("output.txt", "w+");
+void writeFile(void) {
+    FILE *fp =fopen("test.txt", "w"); // no dependency on readFile necessary. -- w mode writes the file if it doesn't exist, overwrites if it does
     if (fp == NULL) {
-        printf("Error: could not open output.txt.\n");
+        printf("Error: could not open test.txt.\n");
         return;
     }
-    fprintf(fp, "%s", data);
+    fprintf(fp, "Team project file writing test.\n");
     fclose(fp);
+    printf("File written successfully.\n");
 }
